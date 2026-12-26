@@ -1,0 +1,2211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>The Architecture of Vibration — An Interactive Guide to Sympathetic Vibratory Physics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/scrollama@3.2.0/build/scrollama.min.js" defer></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Semantic & Focus */
+      --positive: #52d19c;
+      --warning: #e07a5f;
+      --focus: #dfaa5b;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', Georgia, serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.65rem, 1.5rem + 4.2vw, 4.75rem);
+      --headline-size: clamp(1.85rem, 1.25rem + 2.1vw, 2.65rem);
+      --subhead-size: clamp(1.2rem, 1.08rem + 0.55vw, 1.45rem);
+      --body-size: clamp(1.03rem, 0.98rem + 0.22vw, 1.14rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.09), transparent 48%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 12%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 12%, transparent);
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-medium: 320ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    *:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout containers: overflow-x: clip preserves sticky descendants */
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg);
+      overflow-x: clip;
+    }
+
+    /* Hero Observatory Header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding: var(--space-3xl) 0 var(--space-2xl);
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.07;
+      color: var(--on-surface);
+      margin: var(--space-sm) 0 0;
+    }
+    .hero-title {
+      font-size: var(--display-size);
+      max-width: 16ch;
+    }
+    .hero-title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-top: var(--space-md);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: end;
+      margin-top: var(--space-lg);
+    }
+    .hero-lede {
+      max-width: 62ch;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .hero-lede strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .hero-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .stat-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .stat-tile .stat-val {
+      font-family: var(--font-headline);
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-xs) 0;
+    }
+    .stat-tile .stat-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Chapter Wayfinder Strip */
+    .wayfinder {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-xl);
+      padding-top: var(--space-lg);
+      border-top: var(--hairline);
+    }
+    .wayfinder a {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: 0.6rem 0.9rem;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out);
+    }
+    .wayfinder a:hover {
+      color: var(--tertiary);
+      background: var(--surface-container-high);
+      border-color: var(--outline);
+    }
+
+    /* Narrative Sections */
+    .chapter {
+      padding: var(--space-3xl) 0;
+      border-bottom: var(--hairline);
+    }
+    .chapter-head {
+      max-width: 72ch;
+      margin-bottom: var(--space-xl);
+    }
+    .chapter-head h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 0;
+    }
+    .chapter-head h2 em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .chapter-head p {
+      color: var(--on-surface-variant);
+      margin: var(--space-md) 0 0;
+      max-width: 65ch;
+    }
+
+    /* Panels & Observation Wells */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+    }
+
+    /* Two-column editorial + lab splits */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .split-grid.reverse {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    }
+    .prose-col {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .prose-block {
+      max-width: 62ch;
+    }
+    .prose-block h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs);
+    }
+    .prose-block p {
+      margin: 0;
+      color: var(--on-surface-variant);
+    }
+    .prose-block p strong {
+      color: var(--on-surface);
+      font-weight: 600;
+    }
+    .quote-rule {
+      border-left: 2px solid var(--primary);
+      padding-left: var(--space-md);
+      margin: var(--space-sm) 0 0;
+    }
+    .quote-rule blockquote {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-size: 1.2rem;
+      line-height: 1.45;
+      color: var(--on-surface);
+    }
+    .quote-rule cite {
+      display: block;
+      margin-top: var(--space-xs);
+      font-family: var(--font-label);
+      font-style: normal;
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+    }
+    .badge.brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge.mint {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border-color: color-mix(in srgb, var(--data-3) 35%, transparent);
+    }
+    .badge.coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Buttons & Controls */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    button {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: 0.55rem 0.95rem;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    button:hover {
+      background: var(--surface-container-high);
+      border-color: var(--tertiary);
+    }
+    button:active {
+      transform: translateY(1px);
+    }
+    button.is-active, button.primary-btn {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    button.primary-btn:hover {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+    button[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Form Controls */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      background: transparent;
+    }
+    input[type="number"], input[type="search"], select {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      width: 100%;
+    }
+    select { padding-right: 2rem; }
+
+    /* Canvas Instruments */
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      height: 320px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+    }
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .readout-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .readout-cell {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .readout-cell .r-key {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+    .readout-cell .r-val {
+      font-family: var(--font-label);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+
+    /* PIN CORE — Sticky Scrollytelling */
+    .scrolly {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .scrolly-graphic {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: var(--space-lg) 0;
+    }
+    .steps {
+      padding: 25vh 0 30vh;
+    }
+    .step {
+      min-height: 72vh;
+      display: grid;
+      align-content: center;
+    }
+    @media (max-width: 860px) {
+      .scrolly { grid-template-columns: 1fr; }
+      .scrolly-graphic { height: auto; min-height: 420px; position: sticky; top: 0; z-index: 2; background: var(--background); padding: var(--space-sm) 0; }
+      .steps { padding: 8vh 0; }
+      .step { min-height: 55vh; }
+    }
+
+    .step-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      opacity: 0.42;
+      transform: translateY(6px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out), border-color var(--dur-long) var(--ease-out);
+    }
+    .step.is-active .step-card {
+      opacity: 1;
+      transform: none;
+      border-color: var(--outline);
+    }
+    .step-card h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0 var(--space-sm);
+    }
+    .step-card p {
+      margin: 0;
+      color: var(--on-surface-variant);
+    }
+    .step-card .step-formula {
+      margin-top: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+    }
+
+    .triad-stage {
+      width: 100%;
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .triad-svg-wrap {
+      width: 100%;
+      min-height: 360px;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      display: grid;
+      place-items: center;
+      padding: var(--space-sm);
+    }
+    .triad-svg-wrap svg {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+    }
+    .triad-caption-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      border-top: var(--hairline);
+      padding-top: var(--space-sm);
+    }
+
+    /* Tables (Nocturne: no vertical rules, hairline horizontal) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline-strong);
+    }
+    td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface-variant);
+      vertical-align: top;
+      font-size: 0.96rem;
+    }
+    td.mono, th.mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+    tr.is-selected td {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Card Grid & 40 Laws Ledger */
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .laws-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 260px);
+      gap: var(--space-md);
+      align-items: end;
+      margin-bottom: var(--space-lg);
+    }
+    .laws-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .law-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .law-card .law-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      color: var(--primary);
+      text-transform: uppercase;
+    }
+    .law-card h4 {
+      font-family: var(--font-headline);
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .law-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    /* Range Explorer & Cascade */
+    .cascade-stage {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .cascade-node {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+    .cascade-node.is-lit {
+      border-color: var(--primary);
+      background: var(--primary-container);
+    }
+    .cascade-node.is-lit-coral {
+      border-color: var(--data-4);
+      background: var(--coral-tint);
+    }
+
+    /* String Harmonics Bar */
+    .string-nodes-bar {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+    }
+    .string-track {
+      position: relative;
+      height: 22px;
+      display: flex;
+      align-items: center;
+    }
+    .string-wire {
+      width: 100%;
+      height: 2px;
+      background: var(--outline);
+      position: relative;
+    }
+    .string-node-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: var(--rounded-full);
+      background: var(--primary);
+      transform: translate(-50%, -3px);
+    }
+
+    /* Sources Footer */
+    .sources-footer {
+      padding: var(--space-2xl) 0 var(--space-3xl);
+      color: var(--on-surface-variant);
+      font-size: 0.92rem;
+    }
+    .sources-footer h2 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-grid, .split-grid, .split-grid.reverse, .laws-controls {
+        grid-template-columns: 1fr;
+      }
+      .cascade-stage {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding: 0 var(--space-md); }
+      .hero-header { padding: var(--space-2xl) 0 var(--space-xl); }
+      .hero-meta-grid { grid-template-columns: 1fr; }
+      .chapter { padding: var(--space-2xl) 0; }
+      .slider-pair { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HERO OBSERVATORY -->
+  <header class="hero-header">
+    <div class="wrap">
+      <div class="coord-label">Sympathetic Vibratory Physics · Field Guide &amp; Interactive Atlas</div>
+      <h1 class="title hero-title">The Architecture of <em>Vibration</em></h1>
+      <div class="deck-brass">Synthesizing John Keely, Walter Russell &amp; Viktor Schauberger Across Eighteen Lessons</div>
+
+      <div class="hero-grid">
+        <p class="hero-lede">
+          Universe as patterned resonance: <strong>Vibration — Volume One</strong> reframes physical reality not as inert matter pushed by brute force, but as nested currents of harmonic sympathy. From the division of primal stillness into inward <strong>syntropy</strong> and outward <strong>entropy</strong>, a triadic 3–6–9 engine governs sound, molecular cohesion, quantum fields, and forty interlocking laws of natural motion.
+        </p>
+
+        <div class="hero-meta-grid">
+          <div class="stat-tile">
+            <div class="coord-label">Triadic Signature</div>
+            <div class="stat-val">3 : 6 : 9</div>
+            <div class="stat-note">Creative · Transmissive · Dominant</div>
+          </div>
+          <div class="stat-tile">
+            <div class="coord-label">Octave Span</div>
+            <div class="stat-val">1–105</div>
+            <div class="stat-note">Molecular to Atomolic domains</div>
+          </div>
+          <div class="stat-tile">
+            <div class="coord-label">Codified Laws</div>
+            <div class="stat-val">40</div>
+            <div class="stat-note">Keely’s 1893 vibratory propositions</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="wayfinder" aria-label="Guide topics">
+        <a href="#topic-1">I · Oscillation vs. Vibration</a>
+        <a href="#topic-2">II · Sound &amp; The Quantum Plenum</a>
+        <a href="#topic-3">III · The 3–6–9 Triadic Engine</a>
+        <a href="#topic-4">IV · Harmonics, Beats &amp; Octaves</a>
+        <a href="#topic-5">V · Scale Cascade &amp; 40 Laws</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- TOPIC I: OSCILLATION VS VIBRATION -->
+    <section class="chapter" id="topic-1">
+      <div class="wrap">
+        <div class="chapter-head">
+          <div class="coord-label">Lessons 1–2 · Keely’s Starting Point</div>
+          <h2>Oscillation Moves Through Space; <em>Vibration</em> Pulses Within</h2>
+          <p>
+            Before examining sound or etheric fields, Sympathetic Vibratory Physics draws an essential boundary between two motions modern usage blurs together: external translation through space versus internal expansion and contraction around a central axis.
+          </p>
+        </div>
+
+        <div class="split-grid">
+          <div class="prose-col">
+            <div class="prose-block">
+              <span class="badge coral">External · Translatory · Entropy (6)</span>
+              <h3>Oscillation: Rhythmically Recurring Translation</h3>
+              <p>
+                John Keely defined oscillation as “a rhythmically recurring translatory movement”—back and forth, side to side, or orbital. A clock pendulum, a child’s swing, or ocean tides shift their entire spatial position around a pivot. In Walter Russell’s cosmology, this outward reaching aligns with <strong>entropy</strong>, dispersing energy across space.
+              </p>
+            </div>
+
+            <div class="prose-block">
+              <span class="badge mint">Internal · Centralizing · Syntropy (3)</span>
+              <h3>Vibration: Rhythmical Motion Within Itself</h3>
+              <p>
+                Keely defined vibration as “the rhythmical motion of a body within itself.” A struck tuning fork or resonating drumhead pulses internally without migrating across the room. Its expansion and contraction center on a fixed node—what Russell called a <strong>“gravity shaft”</strong>—and align with constructive, inward-drawing <strong>syntropy</strong>.
+              </p>
+            </div>
+
+            <div class="prose-block">
+              <span class="badge brass">Viktor Schauberger · Vortex Motion</span>
+              <h3>Centripetal Implosion vs. Centrifugal Scattering</h3>
+              <p>
+                All motion divides stillness along curved paths. Schauberger observed that nature builds structure through <strong>centripetal</strong> spirals—drawing energy inward toward a calm core like water forming a stream vortex—and breaks structure down through <strong>centrifugal</strong> spirals that radiate heat and turbulence outward.
+              </p>
+            </div>
+          </div>
+
+          <!-- INTERACTIVE LAB 1 -->
+          <div class="panel">
+            <div class="coord-label">Observatory Instrument 01 · Motion &amp; Spiral Chamber</div>
+            <div class="btn-row" style="margin: var(--space-sm) 0 var(--space-md);">
+              <button type="button" id="btn-mode-osc" aria-pressed="true" onclick="setMotionMode('oscillation')">Oscillation (Pendulum)</button>
+              <button type="button" id="btn-mode-vib" aria-pressed="false" onclick="setMotionMode('vibration')">Vibration (Internal Core)</button>
+              <button type="button" id="btn-mode-syn" aria-pressed="false" onclick="setMotionMode('syntropy')">Spiral: Syntropy (3)</button>
+              <button type="button" id="btn-mode-ent" aria-pressed="false" onclick="setMotionMode('entropy')">Spiral: Entropy (6)</button>
+            </div>
+
+            <div class="canvas-box">
+              <canvas id="canvas-motion" aria-label="Interactive motion simulator comparing oscillation, internal vibration, and spiral dynamics"></canvas>
+            </div>
+
+            <div class="readout-grid">
+              <div class="readout-cell">
+                <div class="r-key">Motion Class</div>
+                <div class="r-val" id="m-class">Translatory Arc</div>
+              </div>
+              <div class="readout-cell">
+                <div class="r-key">Russell Polarity</div>
+                <div class="r-val" id="m-polarity">Outward · Entropy (6)</div>
+              </div>
+              <div class="readout-cell">
+                <div class="r-key">Axis Anchor</div>
+                <div class="r-val" id="m-axis">External Pivot</div>
+              </div>
+            </div>
+            <p id="m-desc" style="margin: var(--space-md) 0 0; font-size: 0.92rem; color: var(--on-surface-variant);">
+              The mass shifts its coordinates through space along a recurring arc—observable displacement rather than internal structural pulsing.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPIC II: MEDIA DENSITY & QUANTUM PLENUM -->
+    <section class="chapter" id="topic-2">
+      <div class="wrap">
+        <div class="chapter-head">
+          <div class="coord-label">Lessons 2–5 · Sound, Density &amp; The Plenum</div>
+          <h2>Density Sustains Coherence; Empty Space Is a <em>Plenum</em></h2>
+          <p>
+            Audible sound (20 Hz–20 kHz) is molecular vibration’s echo—longitudinal waves of compression and rarefaction (wave number <em>k</em> = 2π/λ). How far and how coherently that wave travels depends on the density and elasticity of its medium—culminating in Keely’s ultra-dense ether.
+          </p>
+        </div>
+
+        <div class="split-grid reverse">
+          <!-- INTERACTIVE LAB 2 -->
+          <div class="panel">
+            <div class="coord-label">Observatory Instrument 02 · Medium &amp; Vacuum Simulator</div>
+            <div class="btn-row" style="margin: var(--space-sm) 0 var(--space-md);">
+              <button type="button" id="med-air" aria-pressed="true" onclick="setMediumMode('air')">Air / Gas</button>
+              <button type="button" id="med-water" aria-pressed="false" onclick="setMediumMode('water')">Water / Liquid</button>
+              <button type="button" id="med-solid" aria-pressed="false" onclick="setMediumMode('solid')">Solid Structure</button>
+              <button type="button" id="med-ether" aria-pressed="false" onclick="setMediumMode('ether')">Ether (9)</button>
+              <button type="button" id="med-newton" aria-pressed="false" onclick="setMediumMode('newton')">Newtonian Void</button>
+              <button type="button" id="med-casimir" aria-pressed="false" onclick="setMediumMode('casimir')">Quantum Plenum</button>
+            </div>
+
+            <div class="canvas-box">
+              <canvas id="canvas-medium" aria-label="Interactive medium density and vacuum fluctuation chamber"></canvas>
+            </div>
+
+            <div class="readout-grid">
+              <div class="readout-cell">
+                <div class="r-key">Substrate State</div>
+                <div class="r-val" id="med-state">Sparse Gas</div>
+              </div>
+              <div class="readout-cell">
+                <div class="r-key">Wave Behavior</div>
+                <div class="r-val" id="med-behavior">Entropic Diffusion</div>
+              </div>
+              <div class="readout-cell">
+                <div class="r-key">Transmission</div>
+                <div class="r-val" id="med-speed">Slow · Fades Quickly</div>
+              </div>
+            </div>
+            <p id="med-desc" style="margin: var(--space-md) 0 0; font-size: 0.92rem; color: var(--on-surface-variant);">
+              A tuning fork held aloft in air loses energy rapidly as longitudinal compressions scatter through widely spaced gas molecules.
+            </p>
+          </div>
+
+          <div class="prose-col">
+            <div class="prose-block">
+              <span class="badge">Density as a Syntropic Ally</span>
+              <h3>From Air to Water, Solids, and Ether</h3>
+              <p>
+                Submerge a vibrating tuning fork in water and the tone carries farther; press its stem to a wooden table or metal rod and the pulse races cleanly through the lattice. Schauberger noted that denser media tighten curved waves inward, preserving syntropic coherence over distance, whereas sparse gases scatter energy into entropy.
+              </p>
+            </div>
+
+            <div class="prose-block">
+              <span class="badge brass">Newtonian Void vs. Quantum Fluctuations</span>
+              <h3>Why the Vacuum Is Not Empty</h3>
+              <p>
+                Classical physics pictured a vacuum as inert nothingness—a bell rung inside an evacuated jar falls silent. Quantum mechanics instead reveals a dynamic <strong>plenum</strong> teeming with virtual fluctuations: in the <strong>Casimir effect</strong>, two uncharged metal plates in a vacuum inch closer due to ambient field pressure.
+              </p>
+            </div>
+
+            <div class="prose-block">
+              <span class="badge mint">986,000× Steel · High-Q Substrate</span>
+              <h3>Keely’s Ultra-Dense Ether &amp; Stillness</h3>
+              <p>
+                Before subatomic division was known, Keely described this all-pervading plenum as an ultra-dense, high-Q medium—assigned the dominant number <strong>9</strong>—capable of near-instantaneous Rayleigh-type propagation, bridging physical waves, quantum fields, and thought.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPIC III: STICKY SCROLLYTELLING — THE 3-6-9 TRIADIC ENGINE -->
+    <section class="chapter" id="topic-3">
+      <div class="wrap">
+        <div class="chapter-head">
+          <div class="coord-label">Lessons 6, 8, 12, 13 &amp; 17 · Scroll-Driven Mechanism</div>
+          <h2>The <em>3–6–9</em> Triadic Engine &amp; Law of Cycles</h2>
+          <p>
+            Keely did not treat 3, 6, and 9 as numerology. He mapped them as three concurrent, phase-locked modalities required for any real energy manifestation—operating simultaneously across molecular, atomic, and etheric scales. Scroll through the six beats below to watch the triadic engine assemble.
+          </p>
+        </div>
+
+        <div class="scrolly">
+          <figure class="scrolly-graphic">
+            <div class="triad-stage">
+              <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm);">
+                <span class="coord-label" id="triad-beat-label">Beat 01 / 06 · Primal Stillness</span>
+                <span class="badge brass" id="triad-badge">Equilibrium</span>
+              </div>
+
+              <div class="triad-svg-wrap">
+                <svg id="triad-svg" viewBox="0 0 440 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Evolving schematic of Keely's 3-6-9 triadic currents and Law of Cycles">
+                  <defs>
+                    <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+                      <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.32"/>
+                      <stop offset="100%" stop-color="var(--primary)" stop-opacity="0"/>
+                    </radialGradient>
+                  </defs>
+
+                  <!-- Coordinate rings -->
+                  <circle cx="220" cy="180" r="145" fill="none" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 6"/>
+                  <circle cx="220" cy="180" r="98" fill="none" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <line x1="50" y1="180" x2="390" y2="180" stroke="var(--outline-variant)" stroke-width="1"/>
+                  <line x1="220" y1="20" x2="220" y2="340" stroke="var(--outline-variant)" stroke-width="1"/>
+
+                  <!-- Ambient center glow -->
+                  <circle id="svg-glow" cx="220" cy="180" r="76" fill="url(#centerGlow)" opacity="0.5"/>
+
+                  <!-- 6: Transmissive / Enharmonic Hexagon (Entropy) -->
+                  <g id="layer-6" opacity="0.15" style="transition: opacity 400ms ease, transform 400ms ease;">
+                    <polygon points="220,58 326,119 326,241 220,302 114,241 114,119" fill="none" stroke="var(--data-4)" stroke-width="2" stroke-dasharray="7 5"/>
+                    <path d="M 76 180 Q 112 136 148 180 T 220 180 T 292 180 T 364 180" fill="none" stroke="var(--data-4)" stroke-width="1.8" opacity="0.85"/>
+                    <text x="336" y="114" fill="var(--data-4)" font-family="JetBrains Mono, monospace" font-size="11">6 · TRANSMISSIVE</text>
+                    <text x="336" y="128" fill="var(--on-surface-variant)" font-family="JetBrains Mono, monospace" font-size="9">Transverse / Entropy</text>
+                  </g>
+
+                  <!-- 3: Creative / Harmonic Triangle (Syntropy) -->
+                  <g id="layer-3" opacity="0.15" style="transition: opacity 400ms ease, transform 400ms ease;">
+                    <polygon points="220,76 310,232 130,232" fill="none" stroke="var(--data-3)" stroke-width="2.2"/>
+                    <circle cx="220" cy="180" r="56" fill="none" stroke="var(--data-3)" stroke-width="1.5" stroke-dasharray="3 4"/>
+                    <text x="26" y="246" fill="var(--data-3)" font-family="JetBrains Mono, monospace" font-size="11">3 · CREATIVE</text>
+                    <text x="26" y="260" fill="var(--on-surface-variant)" font-family="JetBrains Mono, monospace" font-size="9">Longitudinal / Syntropy</text>
+                  </g>
+
+                  <!-- 9: Dominant / Attractive Spiral (Rayleigh / Equilibrium) -->
+                  <g id="layer-9" opacity="0.15" style="transition: opacity 400ms ease;">
+                    <path d="M 220 180 m 0 -10 a 10 10 0 1 1 -10 10 a 22 22 0 1 1 22 22 a 36 36 0 1 1 -36 -36 a 52 52 0 1 1 52 52 a 70 70 0 1 1 -70 -70 a 90 90 0 1 1 90 90" fill="none" stroke="var(--primary)" stroke-width="2"/>
+                    <text x="234" y="42" fill="var(--primary)" font-family="JetBrains Mono, monospace" font-size="11">9 · DOMINANT</text>
+                    <text x="234" y="56" fill="var(--on-surface-variant)" font-family="JetBrains Mono, monospace" font-size="9">Rayleigh Spiral / Rest</text>
+                  </g>
+
+                  <!-- 3:9 vs 6:9 Interaction Vectors -->
+                  <g id="layer-vectors" opacity="0" style="transition: opacity 400ms ease;">
+                    <line x1="150" y1="220" x2="206" y2="188" stroke="var(--data-3)" stroke-width="2.5"/>
+                    <circle cx="150" cy="220" r="6" fill="var(--data-3)"/>
+                    <text x="72" y="218" fill="var(--data-3)" font-family="JetBrains Mono, monospace" font-size="10">3:9 ATTRACT</text>
+
+                    <line x1="236" y1="170" x2="310" y2="132" stroke="var(--data-4)" stroke-width="2.5" stroke-dasharray="4 3"/>
+                    <circle cx="310" cy="132" r="6" fill="var(--data-4)"/>
+                    <text x="318" y="148" fill="var(--data-4)" font-family="JetBrains Mono, monospace" font-size="10">6:9 REPEL</text>
+                  </g>
+
+                  <!-- Law of Cycles Loop -->
+                  <g id="layer-cycles" opacity="0" style="transition: opacity 400ms ease;">
+                    <path d="M 220 42 A 138 138 0 0 1 358 180" fill="none" stroke="var(--data-3)" stroke-width="3"/>
+                    <path d="M 358 180 A 138 138 0 0 1 220 318" fill="none" stroke="var(--data-4)" stroke-width="3"/>
+                    <path d="M 220 318 A 138 138 0 0 1 82 180" fill="none" stroke="var(--tertiary)" stroke-width="3"/>
+                    <path d="M 82 180 A 138 138 0 0 1 220 42" fill="none" stroke="var(--primary)" stroke-width="3"/>
+                    <text x="292" y="88" fill="var(--data-3)" font-family="JetBrains Mono, monospace" font-size="9">HARMONY</text>
+                    <text x="302" y="276" fill="var(--data-4)" font-family="JetBrains Mono, monospace" font-size="9">DISCORD</text>
+                    <text x="72" y="276" fill="var(--tertiary)" font-family="JetBrains Mono, monospace" font-size="9">TRANSFORM</text>
+                    <text x="66" y="88" fill="var(--primary)" font-family="JetBrains Mono, monospace" font-size="9">REHARMONIZE</text>
+                  </g>
+
+                  <!-- Neutral Center / Gravity Shaft -->
+                  <circle id="center-node" cx="220" cy="180" r="10" fill="var(--background)" stroke="var(--primary)" stroke-width="2.5"/>
+                  <circle cx="220" cy="180" r="3" fill="var(--primary)"/>
+                </svg>
+              </div>
+
+              <div class="triad-caption-bar">
+                <span class="coord-label" id="triad-domain">Domain: Scalar Stillness</span>
+                <span class="coord-label" id="triad-wave" style="color: var(--on-surface-variant);">Wave Mode: Neutral Center</span>
+              </div>
+            </div>
+          </figure>
+
+          <div class="steps" id="steps"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPIC IV: HARMONICS, BEATS & OCTAVES -->
+    <section class="chapter" id="topic-4">
+      <div class="wrap">
+        <div class="chapter-head">
+          <div class="coord-label">Lessons 7, 9 &amp; 10 · Harmonic Foundations &amp; Intermodulation</div>
+          <h2>Harmonics, Octaves &amp; <em>Difference Tones</em></h2>
+          <p>
+            Coherent systems synchronize through integer multiples of a fundamental pitch (<em>f</em><sub>n</sub> = <em>n</em> · <em>f</em><sub>1</sub>). When two frequencies interact in a nonlinear medium, they birth summation and difference tones—the “beats” Keely used to couple energy across distance without brute force.
+          </p>
+        </div>
+
+        <div class="split-grid">
+          <!-- INTERACTIVE LAB 3 -->
+          <div class="panel">
+            <div class="coord-label">Observatory Instrument 03 · Harmonic &amp; Beat Synthesizer</div>
+
+            <div class="btn-row" style="margin: var(--space-sm) 0 var(--space-md);">
+              <button type="button" onclick="applyHarmonicPreset(256, 260)">Beats (256 &amp; 260 Hz)</button>
+              <button type="button" onclick="applyHarmonicPreset(256, 512)">Octave 2:1 (256 &amp; 512 Hz)</button>
+              <button type="button" onclick="applyHarmonicPreset(256, 384)">Fifth 3:2 (256 &amp; 384 Hz)</button>
+              <button type="button" onclick="applyHarmonicPreset(180, 540)">Keely 3:9 (180 &amp; 540 Hz)</button>
+              <button type="button" onclick="applyHarmonicPreset(256, 360)">Discord 45:32 (256 &amp; 360 Hz)</button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-md);">
+              <div class="control-group">
+                <label class="control-label" for="slider-f1">Source Tone f₁ (Hz) · Brass</label>
+                <div class="slider-pair">
+                  <input type="range" id="slider-f1" min="100" max="600" step="1" value="256" oninput="syncF1FromSlider(this.value)">
+                  <input type="number" id="num-f1" min="100" max="600" step="1" value="256" oninput="syncF1FromNumber(this.value)">
+                </div>
+              </div>
+              <div class="control-group">
+                <label class="control-label" for="slider-f2">Coupled Tone f₂ (Hz) · Sky</label>
+                <div class="slider-pair">
+                  <input type="range" id="slider-f2" min="100" max="600" step="1" value="260" oninput="syncF2FromSlider(this.value)">
+                  <input type="number" id="num-f2" min="100" max="600" step="1" value="260" oninput="syncF2FromNumber(this.value)">
+                </div>
+              </div>
+            </div>
+
+            <div class="canvas-box" style="min-height: 260px; height: 270px;">
+              <canvas id="canvas-harmonics" aria-label="Waveform interference showing f1, f2, and resultant beat envelope"></canvas>
+            </div>
+
+            <div class="string-nodes-bar">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="coord-label">String Harmonic Divisions (1/2 Octave · 1/3 Fifth · 1/4 Second Octave)</span>
+                <span class="coord-label" id="ratio-badge" style="color: var(--primary);">Ratio 1.016 : 1</span>
+              </div>
+              <div class="string-track">
+                <div class="string-wire" id="string-wire"></div>
+              </div>
+            </div>
+
+            <div class="readout-grid">
+              <div class="readout-cell">
+                <div class="r-key">Summation (f₁ + f₂)</div>
+                <div class="r-val" id="h-sum">516 Hz</div>
+              </div>
+              <div class="readout-cell">
+                <div class="r-key">Difference / Beat |f₁ − f₂|</div>
+                <div class="r-val" id="h-diff" style="color: var(--primary);">4 Hz</div>
+              </div>
+              <div class="readout-cell">
+                <div class="r-key">Sympathetic State</div>
+                <div class="r-val" id="h-state">4 Hz Carrier Pulse</div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="margin-top: var(--space-md); justify-content: space-between;">
+              <button type="button" class="primary-btn" id="btn-audio" onclick="toggleAudioTone()">Audition Tones (Web Audio)</button>
+              <span class="coord-label" id="audio-status" style="color: var(--on-surface-variant);">Audio idle · safe low gain</span>
+            </div>
+          </div>
+
+          <div class="prose-col">
+            <div class="prose-block">
+              <span class="badge brass">Octaves: f_octave = 2ⁿ · f₁</span>
+              <h3>Scaling Harmonic Sympathy</h3>
+              <p>
+                An octave doubles frequency while preserving tonal identity across a higher energetic layer. In engineering, power shifts by <strong>6 dB per octave</strong>. While Keely expressed octaves through powers of 2 to organize sympathetic bridges (such as 3 doubled twice to 12), Russell modeled octaves as volumetric powers of 3—structured breathing cycles returning toward the neutral center.
+              </p>
+            </div>
+
+            <div class="prose-block">
+              <span class="badge">Intermodulation · Beats</span>
+              <h3>Summation &amp; Difference Carriers</h3>
+              <p>
+                Strike two tuning forks at 256 Hz and 260 Hz and a third pulse emerges: an audible <strong>4 Hz beat</strong> (|<em>f</em><sub>1</sub> − <em>f</em><sub>2</sub>|). In Keely’s apparatus, difference tones often serve as the true carrier frequency, exciting a distant target tuned to the beat rather than to the raw source pitch.
+              </p>
+            </div>
+
+            <div class="prose-block">
+              <span class="badge mint">Selective Resonance · 3:9 vs. 6:9</span>
+              <h3>Why Some Bodies Respond and Others Ignore</h3>
+              <p>
+                Plucking a string divides its length into standing-wave nodes (1/2 octave, 1/3 perfect fifth, 1/4 second octave). Only receivers sharing harmonic factors—such as 3:9 syntropic pairing—absorb energy and amplify cleanly; mismatched ratios (6:9) scatter into interference.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOPIC V: SCALE CASCADE, SYNTHESIS & KEELY'S 40 LAWS -->
+    <section class="chapter" id="topic-5">
+      <div class="wrap">
+        <div class="chapter-head">
+          <div class="coord-label">Lessons 11, 14–18 &amp; Addendum · Nonlocal Sympathy &amp; Codex</div>
+          <h2>From Ether to Matter: <em>Cascading</em> Across Scales</h2>
+          <p>
+            Sympathetic causation flows downward from the finest, highest-frequency substrate (9 Etheric) through intermediate transverse fields (6 Atomic) to gross compression in matter (3 Molecular)—governed by Keely’s forty codified laws.
+          </p>
+        </div>
+
+        <!-- INTERACTIVE CASCADE & RANGES OF FORCE (TABLE 14.03) -->
+        <div class="panel" style="margin-bottom: var(--space-xl);">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md); margin-bottom: var(--space-md);">
+            <div>
+              <div class="coord-label">Observatory Instrument 04 · Keely’s Ranges of Force &amp; 9 → 6 → 3 Cascade</div>
+              <h3 class="title" style="font-size: var(--subhead-size); margin-top: var(--space-xs);">Triggering Matter Through Phase Alignment</h3>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="cas-syn" aria-pressed="true" onclick="triggerCascade('syntropy')">Test 3:9 Syntropy (Cohesion / Uplift)</button>
+              <button type="button" id="cas-ent" aria-pressed="false" onclick="triggerCascade('entropy')">Test 6:9 Entropy (Dissociation / Shatter)</button>
+            </div>
+          </div>
+
+          <div class="cascade-stage">
+            <div class="cascade-node is-lit" id="cas-node-9">
+              <div class="coord-label" style="color: var(--primary);">Step 1 · Dominant (9)</div>
+              <h4 style="font-family: var(--font-headline); font-size: 1.25rem; margin: var(--space-xs) 0;">Etheric Scalar Shift</h4>
+              <p id="cas-text-9" style="margin: 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+                Spiral Rayleigh envelope establishes phase-locked nonlocal coherence (Keely’s analog to quantum entanglement).
+              </p>
+            </div>
+            <div class="cascade-node is-lit" id="cas-node-6">
+              <div class="coord-label" style="color: var(--tertiary);">Step 2 · Transmissive (6)</div>
+              <h4 style="font-family: var(--font-headline); font-size: 1.25rem; margin: var(--space-xs) 0;">Atomic Field Bridge</h4>
+              <p id="cas-text-6" style="margin: 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+                Transverse current carries harmonic phase without turbulent orbital decoherence, preserving the 3:9 pathway.
+              </p>
+            </div>
+            <div class="cascade-node is-lit" id="cas-node-3">
+              <div class="coord-label" style="color: var(--data-3);">Step 3 · Creative (3)</div>
+              <h4 style="font-family: var(--font-headline); font-size: 1.25rem; margin: var(--space-xs) 0;">Molecular Manifestation</h4>
+              <p id="cas-text-3" style="margin: 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+                Gross molecular bonds align sympathetically—modeling anti-gravitational levitation and cohesive structuring.
+              </p>
+            </div>
+          </div>
+
+          <div class="table-wrap" style="margin-top: var(--space-lg);">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vibratory Range</th>
+                  <th>Octave Band</th>
+                  <th>CPS Range (Gamut)</th>
+                  <th>Creative · Transmissive · Static</th>
+                  <th>Governing Law</th>
+                </tr>
+              </thead>
+              <tbody id="ranges-tbody">
+                <tr>
+                  <td class="mono" style="color: var(--primary);">Atomolic</td>
+                  <td class="mono">65 – 105</td>
+                  <td class="mono">Beyond measurement</td>
+                  <td>Atomolity · Gravism · Gravity</td>
+                  <td>Law of Oscillating Atomoles</td>
+                </tr>
+                <tr>
+                  <td class="mono" style="color: var(--tertiary);">Etheric</td>
+                  <td class="mono">43 – 64</td>
+                  <td class="mono">4.40 × 10¹² – 1.80 × 10¹⁹</td>
+                  <td>Thermism · Rad-energy · Cohesion &amp; Chemism</td>
+                  <td>Law of Oscillating Atoms</td>
+                </tr>
+                <tr>
+                  <td class="mono" style="color: var(--data-4);">Atomic</td>
+                  <td class="mono">21 – 42</td>
+                  <td class="mono">2.10 × 10⁶ – 4.29 × 10¹²</td>
+                  <td>Sono-thermity · Sono-therm · Adhesion &amp; Disintegration</td>
+                  <td>Law of Sono-thermity</td>
+                </tr>
+                <tr>
+                  <td class="mono" style="color: var(--data-3);">Molecular</td>
+                  <td class="mono">1 – 20</td>
+                  <td class="mono">1 – 1,048,576</td>
+                  <td>Sonity · Sound · Sonism</td>
+                  <td>Law of Oscillating Atomic Substances</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- THREE PIONEERS SYNTHESIS MATRIX -->
+        <div class="panel" style="margin-bottom: var(--space-xl);">
+          <div class="coord-label">Unified Conceptual Framework</div>
+          <h3 class="title" style="font-size: var(--subhead-size); margin: var(--space-xs) 0 var(--space-md);">How the Three “Rebels” Converge</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Domain</th>
+                  <th>John Ernst Worrell Keely</th>
+                  <th>Walter Russell</th>
+                  <th>Viktor Schauberger</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono" style="color: var(--data-3);">Syntropy (3)</td>
+                  <td>Creative longitudinal harmonic; concentrates energy via 3:9 attraction</td>
+                  <td>Inward-curved compression seeking the gravity shaft</td>
+                  <td>Centripetal implosive vortex; densifies and vitalizes</td>
+                </tr>
+                <tr>
+                  <td class="mono" style="color: var(--data-4);">Entropy (6)</td>
+                  <td>Transmissive transverse oscillation; enharmonic scattering and discord</td>
+                  <td>Outward centrifugal decompression at wave troughs</td>
+                  <td>Explosive centrifugal turbulence; friction and decay</td>
+                </tr>
+                <tr>
+                  <td class="mono" style="color: var(--primary);">Equilibrium (9)</td>
+                  <td>Dominant Rayleigh spiral; neutral center unifying sympathetic streams</td>
+                  <td>Still magnetic Light / zero-point scalar center modulating interchange</td>
+                  <td>Purified axial core restoring harmonic flow out of abrasion</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- KEELY'S 40 LAWS LEDGER -->
+        <div class="panel">
+          <div class="coord-label">Addendum Codex · 1893</div>
+          <h3 class="title" style="font-size: var(--subhead-size); margin: var(--space-xs) 0 var(--space-sm);">Keely’s Forty Laws of Sympathetic Vibratory Physics</h3>
+          <p style="color: var(--on-surface-variant); max-width: 68ch; margin: 0 0 var(--space-lg);">
+            Originally presented in 1893–1894, these forty propositions map how atomoles, atoms, and molecular aggregates interact through pitch, harmonic ratios, heat, electricity, and chemical affinity.
+          </p>
+
+          <div class="laws-controls">
+            <div class="control-group">
+              <label class="control-label" for="law-search">Filter Laws by Keyword or Number</label>
+              <input type="search" id="law-search" placeholder="e.g. Force, Cycles, Pitch, Atomoles…" oninput="filterLaws()">
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="law-category">Domain Group</label>
+              <select id="law-category" onchange="filterLaws()">
+                <option value="all">All 40 Laws</option>
+                <option value="foundation">01–11 · Matter, Force &amp; Cycles</option>
+                <option value="atomic">12–26 · Atomic &amp; Oscillation Pitch</option>
+                <option value="chemical">27–35 · Chemical Affinity &amp; Synthesis</option>
+                <option value="equivalents">36–40 · Heat, Electricity &amp; Cohesion</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="laws-grid" id="laws-grid"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap sources-footer">
+    <h2>Sources &amp; Grounding</h2>
+    <p>
+      All principles, numerical ratios, frequency ranges, and verbatim laws in this visual guide are drawn directly from Dale Pond, <em>Vibration — Volume One</em> (Pond Science Institute, April 2025), synthesizing the Sympathetic Vibratory Physics of John Ernst Worrell Keely (including Keely’s Forty Laws of 1893–1894 and Table 14.03), the wave cosmology of Walter Russell, and the natural vortex dynamics of Viktor Schauberger.
+    </p>
+  </footer>
+
+  <script>
+    // ── Helper: Read CSS :root design tokens cleanly ─────────────────────────
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ── INSTRUMENT 1: Oscillation vs. Vibration & Spiral Chamber ─────────────
+    let motionMode = 'oscillation';
+    const motionMeta = {
+      oscillation: {
+        cls: `Translatory Arc`,
+        pol: `Outward · Entropy (6)`,
+        axis: `External Pivot`,
+        desc: `The mass shifts its coordinates through space along a recurring arc—observable displacement rather than internal structural pulsing.`
+      },
+      vibration: {
+        cls: `Internal Pulsation`,
+        pol: `Inward · Syntropy (3)`,
+        axis: `Central Gravity Shaft`,
+        desc: `The aggregate expands and contracts rhythmically within itself around a stationary central node, generating acoustic waves without translating across space.`
+      },
+      syntropy: {
+        cls: `Centripetal Vortex`,
+        pol: `Constructive · 3 → 9`,
+        axis: `Implosive Core`,
+        desc: `Schauberger’s life-affirming inward spiral: motion concentrates energy toward the center, lowering resistance and building coherent structure.`
+      },
+      entropy: {
+        cls: `Centrifugal Scatter`,
+        pol: `Dispersive · 6`,
+        axis: `Tangential Radiance`,
+        desc: `Outward-spiraling motion disperses energy away from the center into turbulence, heat, and structural breakdown.`
+      }
+    };
+
+    function setMotionMode(mode) {
+      motionMode = mode;
+      const map = {
+        oscillation: 'btn-mode-osc',
+        vibration: 'btn-mode-vib',
+        syntropy: 'btn-mode-syn',
+        entropy: 'btn-mode-ent'
+      };
+      Object.keys(map).forEach(function(k) {
+        const b = document.getElementById(map[k]);
+        if (b) b.setAttribute('aria-pressed', k === mode ? 'true' : 'false');
+      });
+      const info = motionMeta[mode];
+      if (!info) return;
+      const elCls = document.getElementById('m-class');
+      const elPol = document.getElementById('m-polarity');
+      const elAxis = document.getElementById('m-axis');
+      const elDesc = document.getElementById('m-desc');
+      if (elCls) elCls.textContent = info.cls;
+      if (elPol) elPol.textContent = info.pol;
+      if (elAxis) elAxis.textContent = info.axis;
+      if (elDesc) elDesc.textContent = info.desc;
+      if (REDUCED_MOTION && typeof drawMotionCanvas === 'function') drawMotionCanvas(animPhase);
+    }
+
+    // ── INSTRUMENT 2: Media Density & Quantum Plenum ───────────────────────
+    let mediumMode = 'air';
+    const mediumMeta = {
+      air: {
+        state: `Sparse Gas`,
+        behavior: `Entropic Diffusion`,
+        speed: `Slow · Fades Quickly`,
+        desc: `A tuning fork held aloft in air loses energy rapidly as longitudinal compressions scatter through widely spaced gas molecules.`,
+        density: 28,
+        waveSpeed: 1.1,
+        coherence: 0.45
+      },
+      water: {
+        state: `Dense Liquid`,
+        behavior: `Coherent Vortex Coupling`,
+        speed: `Faster · Carries Farther`,
+        desc: `Submerged in water, closer molecular spacing preserves longitudinal wave integrity and amplifies propagation distance.`,
+        density: 56,
+        waveSpeed: 2.2,
+        coherence: 0.78
+      },
+      solid: {
+        state: `Crystalline / Solid Lattice`,
+        behavior: `Syntropic Propagation`,
+        speed: `Rapid & Clear`,
+        desc: `Pressed against wood or metal, locked molecular bonds transmit vibrations cleanly with minimal entropic loss.`,
+        density: 88,
+        waveSpeed: 3.4,
+        coherence: 0.95
+      },
+      ether: {
+        state: `Ultra-Dense Ether (9)`,
+        behavior: `Syntropic Dominance`,
+        speed: `Near-Instantaneous`,
+        desc: `Theorized as 986,000× the density of steel with ultra-high Q, Keely’s ether conducts Rayleigh-spiral phase shifts across space instantaneously.`,
+        density: 120,
+        waveSpeed: 5.2,
+        coherence: 1.0
+      },
+      newton: {
+        state: `Classical Empty Void`,
+        behavior: `Zero Medium · Inert`,
+        speed: `0 m/s (Silent Bell)`,
+        desc: `In Newton’s mechanistic vacuum, removing air removes all transmission: a bell struck inside an evacuated jar produces no acoustic wave.`,
+        density: 0,
+        waveSpeed: 0,
+        coherence: 0
+      },
+      casimir: {
+        state: `Quantum Plenum`,
+        behavior: `Virtual Fluctuations`,
+        speed: `Dynamic Field Pressure`,
+        desc: `Modern quantum physics reveals the vacuum is alive with fluctuations: two uncharged plates draw inward under the Casimir effect.`,
+        density: 64,
+        waveSpeed: 2.8,
+        coherence: 0.85
+      }
+    };
+
+    function setMediumMode(mode) {
+      mediumMode = mode;
+      const map = {
+        air: 'med-air',
+        water: 'med-water',
+        solid: 'med-solid',
+        ether: 'med-ether',
+        newton: 'med-newton',
+        casimir: 'med-casimir'
+      };
+      Object.keys(map).forEach(function(k) {
+        const b = document.getElementById(map[k]);
+        if (b) b.setAttribute('aria-pressed', k === mode ? 'true' : 'false');
+      });
+      const info = mediumMeta[mode];
+      if (!info) return;
+      const sEl = document.getElementById('med-state');
+      const bEl = document.getElementById('med-behavior');
+      const spEl = document.getElementById('med-speed');
+      const dEl = document.getElementById('med-desc');
+      if (sEl) sEl.textContent = info.state;
+      if (bEl) bEl.textContent = info.behavior;
+      if (spEl) spEl.textContent = info.speed;
+      if (dEl) dEl.textContent = info.desc;
+      if (REDUCED_MOTION && typeof drawMediumCanvas === 'function') drawMediumCanvas(animPhase);
+    }
+
+    // ── INSTRUMENT 3: Scrollytelling Steps (3-6-9 Triadic Engine) ──────────
+    const STEPS = [
+      {
+        title: `1. Disturbing Primal Stillness`,
+        body: `Walter Russell taught that all motion begins as a division of absolute stillness—the zero-point scalar center. In Keely’s terms, “strumming” the equilibrium—whether mechanically, electrically, or mentally—simultaneously awakens three interlocking currents.`,
+        formula: `Equilibrium (9) → Disturbance → Triune Excitation (3 · 6 · 9)`,
+        badge: `Beat 01 · Source`,
+        domain: `Domain: Neutral Center`,
+        wave: `Wave Mode: Scalar Potential`,
+        layers: { l3: 0.18, l6: 0.18, l9: 0.3, vec: 0, cyc: 0 }
+      },
+      {
+        title: `2. Creative (3): Longitudinal Syntropy`,
+        body: `The Creative force (3) is the vibrating aggregate itself. It propagates as longitudinal compression waves—alternating regions of condensation and rarefaction in the audible 20 Hz–20 kHz molecular band—drawing energy inward into harmonic structure.`,
+        formula: `3 = Harmonic · Triangle · Centripetal Compression`,
+        badge: `3 · Creative`,
+        domain: `Domain: Molecular (20 Hz – 20 kHz)`,
+        wave: `Wave Mode: Longitudinal Compression`,
+        layers: { l3: 1, l6: 0.15, l9: 0.2, vec: 0, cyc: 0 }
+      },
+      {
+        title: `3. Transmissive (6): Transverse Entropy`,
+        body: `The Transmissive force (6) carries that impulse outward through the surrounding medium as side-to-side transverse oscillations (20 kHz–MHz). Enharmonic by nature, this interlaced hexagon acts as a phase bridge—capable of either transferring energy or scattering it into discord.`,
+        formula: `6 = Enharmonic · Hexagon · Centrifugal Carrier`,
+        badge: `6 · Transmissive`,
+        domain: `Domain: Atomic (20 kHz – MHz)`,
+        wave: `Wave Mode: Transverse Oscillation`,
+        layers: { l3: 0.4, l6: 1, l9: 0.2, vec: 0, cyc: 0 }
+      },
+      {
+        title: `4. Dominant (9): Rayleigh Spiral & Rest`,
+        body: `The Attractive or Dominant force (9) completes the triad. Operating at etheric MHz–GHz scales as spiral-bound Rayleigh surface envelopes, it wraps outward turbulence back toward the central gravity shaft—Russell’s “still magnetic Light” and Schauberger’s implosive vortex core.`,
+        formula: `9 = Dominant · Spiral · Gravitative Focalization`,
+        badge: `9 · Dominant`,
+        domain: `Domain: Etheric (MHz – GHz)`,
+        wave: `Wave Mode: Rayleigh Spiral Envelope`,
+        layers: { l3: 0.55, l6: 0.45, l9: 1, vec: 0, cyc: 0 }
+      },
+      {
+        title: `5. Streams of Sympathy: 3:9 vs. 6:9`,
+        body: `“Those whose relative frequencies are 3:9 are mutually attractive, while those having the relation of 6:9 are mutually repellant.” Pairing longitudinal syntropy (3) with the dominant (9) produces unisonal cohesion and levitation; driving transverse entropy (6) against 9 induces shattering repulsion.`,
+        formula: `3 : 9 → Mutual Attraction (Syntropy)  |  6 : 9 → Mutual Repulsion (Entropy)`,
+        badge: `3:9 vs. 6:9`,
+        domain: `Domain: Sympathetic Coupling`,
+        wave: `Wave Mode: Phase Alignment vs. Scattering`,
+        layers: { l3: 0.9, l6: 0.8, l9: 1, vec: 1, cyc: 0 }
+      },
+      {
+        title: `6. Keely’s Law of Cycles: Harmony Births Discord`,
+        body: `Once coherent bodies unite harmonically, they become secondary sources whose overtones fall out of phase with the fundamental. Harmony (3) inevitably seeds discord (6). Yet as Schauberger observed, entropic abrasion is the womb of transformation—curving inward to reharmonize at a higher 9.`,
+        formula: `Harmony (3) → Discord (6) → Transformation → Reharmonized Unity (9)`,
+        badge: `Law of Cycles`,
+        domain: `Domain: Regenerative Cosmology`,
+        wave: `Wave Mode: Perpetual Cyclical Evolution`,
+        layers: { l3: 0.75, l6: 0.75, l9: 1, vec: 0, cyc: 1 }
+      }
+    ];
+
+    function buildScrollySteps() {
+      const stepsEl = document.getElementById('steps');
+      if (!stepsEl) return;
+      let html = '';
+      STEPS.forEach(function(s, i) {
+        html += `<div class="step" data-step="${i}">` +
+          `<div class="step-card">` +
+          `<div class="coord-label">Beat 0${i + 1} / 0${STEPS.length}</div>` +
+          `<h3>${s.title}</h3>` +
+          `<p>${s.body}</p>` +
+          `<div class="step-formula">${s.formula}</div>` +
+          `</div></div>`;
+      });
+      stepsEl.innerHTML = html;
+    }
+
+    function renderGraphic(i) {
+      const s = STEPS[i];
+      if (!s) return;
+      const lbl = document.getElementById('triad-beat-label');
+      const bdg = document.getElementById('triad-badge');
+      const dom = document.getElementById('triad-domain');
+      const wav = document.getElementById('triad-wave');
+      if (lbl) lbl.textContent = `Beat 0${i + 1} / 0${STEPS.length}`;
+      if (bdg) bdg.textContent = s.badge;
+      if (dom) dom.textContent = s.domain;
+      if (wav) wav.textContent = s.wave;
+
+      const l3 = document.getElementById('layer-3');
+      const l6 = document.getElementById('layer-6');
+      const l9 = document.getElementById('layer-9');
+      const vec = document.getElementById('layer-vectors');
+      const cyc = document.getElementById('layer-cycles');
+      if (l3) l3.style.opacity = String(s.layers.l3);
+      if (l6) l6.style.opacity = String(s.layers.l6);
+      if (l9) l9.style.opacity = String(s.layers.l9);
+      if (vec) vec.style.opacity = String(s.layers.vec);
+      if (cyc) cyc.style.opacity = String(s.layers.cyc);
+    }
+
+    // ── INSTRUMENT 4: Harmonics, Beats & Audio ─────────────────────────────
+    let f1Hz = 256;
+    let f2Hz = 260;
+
+    function syncF1FromSlider(val) {
+      f1Hz = clampFreq(val);
+      const num = document.getElementById('num-f1');
+      if (num) num.value = f1Hz;
+      updateHarmonicUI();
+    }
+    function syncF1FromNumber(val) {
+      f1Hz = clampFreq(val);
+      const sl = document.getElementById('slider-f1');
+      if (sl) sl.value = f1Hz;
+      updateHarmonicUI();
+    }
+    function syncF2FromSlider(val) {
+      f2Hz = clampFreq(val);
+      const num = document.getElementById('num-f2');
+      if (num) num.value = f2Hz;
+      updateHarmonicUI();
+    }
+    function syncF2FromNumber(val) {
+      f2Hz = clampFreq(val);
+      const sl = document.getElementById('slider-f2');
+      if (sl) sl.value = f2Hz;
+      updateHarmonicUI();
+    }
+    function clampFreq(v) {
+      const n = Number(v);
+      if (isNaN(n)) return 256;
+      return Math.max(100, Math.min(600, Math.round(n)));
+    }
+
+    function applyHarmonicPreset(a, b) {
+      f1Hz = clampFreq(a);
+      f2Hz = clampFreq(b);
+      const s1 = document.getElementById('slider-f1');
+      const n1 = document.getElementById('num-f1');
+      const s2 = document.getElementById('slider-f2');
+      const n2 = document.getElementById('num-f2');
+      if (s1) s1.value = f1Hz;
+      if (n1) n1.value = f1Hz;
+      if (s2) s2.value = f2Hz;
+      if (n2) n2.value = f2Hz;
+      updateHarmonicUI();
+    }
+
+    function updateHarmonicUI() {
+      const sum = f1Hz + f2Hz;
+      const diff = Math.abs(f1Hz - f2Hz);
+      const hi = Math.max(f1Hz, f2Hz);
+      const lo = Math.min(f1Hz, f2Hz);
+      const ratio = hi / lo;
+
+      const sumEl = document.getElementById('h-sum');
+      const diffEl = document.getElementById('h-diff');
+      const stateEl = document.getElementById('h-state');
+      const ratioEl = document.getElementById('ratio-badge');
+
+      if (sumEl) sumEl.textContent = `${sum} Hz`;
+      if (diffEl) diffEl.textContent = `${diff} Hz`;
+      if (ratioEl) ratioEl.textContent = `Ratio ${ratio.toFixed(3)} : 1`;
+
+      let stateText = `Complex Intermodulation`;
+      let divCount = 1;
+      if (diff === 0) {
+        stateText = `Unison Phase Lock`;
+        divCount = 1;
+      } else if (Math.abs(ratio - 2) < 0.02) {
+        stateText = `Pure Octave (2¹) · Syntropy`;
+        divCount = 2;
+      } else if (Math.abs(ratio - 1.5) < 0.02) {
+        stateText = `Perfect Fifth (3:2) · Harmonic`;
+        divCount = 3;
+      } else if (Math.abs(ratio - 3) < 0.02) {
+        stateText = `Keely 3:9 Dominant Resonance`;
+        divCount = 3;
+      } else if (diff <= 14) {
+        stateText = `${diff} Hz Audible Beat Carrier`;
+        divCount = 2;
+      } else {
+        stateText = `Enharmonic Tension (Entropy)`;
+        divCount = 4;
+      }
+      if (stateEl) stateEl.textContent = stateText;
+
+      const wire = document.getElementById('string-wire');
+      if (wire) {
+        let dots = '';
+        for (let k = 0; k <= divCount; k++) {
+          const pct = (k / divCount) * 100;
+          dots += `<span class="string-node-dot" style="left:${pct}%;"></span>`;
+        }
+        wire.innerHTML = dots;
+      }
+
+      if (audioOsc1 && audioOsc2 && audioCtx) {
+        audioOsc1.frequency.setTargetAtTime(f1Hz, audioCtx.currentTime, 0.03);
+        audioOsc2.frequency.setTargetAtTime(f2Hz, audioCtx.currentTime, 0.03);
+      }
+      if (REDUCED_MOTION && typeof drawHarmonicsCanvas === 'function') drawHarmonicsCanvas(animPhase);
+    }
+
+    // Optional Web Audio Audition
+    let audioCtx = null;
+    let audioOsc1 = null;
+    let audioOsc2 = null;
+    let audioGain = null;
+
+    function toggleAudioTone() {
+      const btn = document.getElementById('btn-audio');
+      const status = document.getElementById('audio-status');
+      if (audioOsc1) {
+        try {
+          audioOsc1.stop();
+          audioOsc2.stop();
+        } catch (e) {}
+        audioOsc1 = null;
+        audioOsc2 = null;
+        if (btn) btn.textContent = `Audition Tones (Web Audio)`;
+        if (status) status.textContent = `Audio stopped`;
+        return;
+      }
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) {
+        if (status) status.textContent = `Web Audio unavailable in this browser`;
+        return;
+      }
+      if (!audioCtx) audioCtx = new AudioCtor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      audioGain = audioCtx.createGain();
+      audioGain.gain.value = 0.06;
+      audioGain.connect(audioCtx.destination);
+
+      audioOsc1 = audioCtx.createOscillator();
+      audioOsc2 = audioCtx.createOscillator();
+      audioOsc1.type = 'sine';
+      audioOsc2.type = 'sine';
+      audioOsc1.frequency.value = f1Hz;
+      audioOsc2.frequency.value = f2Hz;
+      audioOsc1.connect(audioGain);
+      audioOsc2.connect(audioGain);
+      audioOsc1.start();
+      audioOsc2.start();
+
+      if (btn) btn.textContent = `Stop Audio Tone`;
+      if (status) status.textContent = `Playing ${f1Hz} Hz + ${f2Hz} Hz (beat ${Math.abs(f1Hz - f2Hz)} Hz)`;
+    }
+
+    // ── INSTRUMENT 5: 9 -> 6 -> 3 Cascade Toggle ───────────────────────────
+    function triggerCascade(mode) {
+      const bSyn = document.getElementById('cas-syn');
+      const bEnt = document.getElementById('cas-ent');
+      const n9 = document.getElementById('cas-node-9');
+      const n6 = document.getElementById('cas-node-6');
+      const n3 = document.getElementById('cas-node-3');
+      const t9 = document.getElementById('cas-text-9');
+      const t6 = document.getElementById('cas-text-6');
+      const t3 = document.getElementById('cas-text-3');
+
+      if (!n9 || !n6 || !n3) return;
+      n9.classList.remove('is-lit', 'is-lit-coral');
+      n6.classList.remove('is-lit', 'is-lit-coral');
+      n3.classList.remove('is-lit', 'is-lit-coral');
+
+      if (mode === 'syntropy') {
+        if (bSyn) bSyn.setAttribute('aria-pressed', 'true');
+        if (bEnt) bEnt.setAttribute('aria-pressed', 'false');
+        n9.classList.add('is-lit');
+        n6.classList.add('is-lit');
+        n3.classList.add('is-lit');
+        if (t9) t9.textContent = `Spiral Rayleigh envelope establishes phase-locked nonlocal coherence (Keely’s analog to quantum entanglement).`;
+        if (t6) t6.textContent = `Transverse current carries harmonic phase without turbulent orbital decoherence, preserving the 3:9 pathway.`;
+        if (t3) t3.textContent = `Gross molecular bonds align sympathetically—modeling anti-gravitational levitation and cohesive structuring.`;
+      } else {
+        if (bSyn) bSyn.setAttribute('aria-pressed', 'false');
+        if (bEnt) bEnt.setAttribute('aria-pressed', 'true');
+        n9.classList.add('is-lit-coral');
+        n6.classList.add('is-lit-coral');
+        n3.classList.add('is-lit-coral');
+        if (t9) t9.textContent = `Dominant field (9) is driven out of harmonic phase by high-frequency discordant excitation.`;
+        if (t6) t6.textContent = `6:9 transverse scattering amplifies internal tension across atomic bonds—chaotic repulsion builds.`;
+        if (t3) t3.textContent = `Molecular structure exceeds elastic cohesion and shatters without physical contact—like resonant sound breaking glass.`;
+      }
+    }
+
+    // ── KEELY'S 40 LAWS DATA & FILTER ──────────────────────────────────────
+    const KEELY_LAWS = [
+      { num: 1, cat: `foundation`, title: `Law of Matter and Force`, text: `“Coextensive and coeternal with space and duration, there exists an infinite and unchangeable quantity of atomoles, the base of all matter; these are in a state of constant vibratory motion, infinite in extent, unchangeable in quantity, the initial of all forms of energy.”` },
+      { num: 2, cat: `foundation`, title: `Law of Corporeal Vibrations`, text: `“All coherent aggregates when isolated from like bodies, or when immersed or confined in media composed of matter in a different state, vibrate at a given ascertainable pitch.”` },
+      { num: 3, cat: `foundation`, title: `Law of Corporeal Oscillations`, text: `“All coherent aggregates not isolated from like bodies, oscillate at a period-frequency varying with the tensions that augment and diminish the state of equilibrium.”` },
+      { num: 4, cat: `foundation`, title: `Law of Harmonic Vibrations`, text: `“All coherent aggregates are perpetually vibrating at a period-frequency corresponding to some harmonic ratio of the fundamental pitch of the vibrating body; this pitch is a multiple of the pitch of the atomoles.”` },
+      { num: 5, cat: `foundation`, title: `Law of Transmissive Vibraic Energy`, text: `“All oscillating and vibrating coherent aggregates create, in the media in which they are immersed, outwardly propagated concentric waves of alternate condensation and rarefaction, having a period-frequency identical with the pitch of the aggregate.”` },
+      { num: 6, cat: `foundation`, title: `Law of Sympathetic Oscillation`, text: `Governs sympathetic oscillatory induction between coherent aggregates sharing harmonic ratios across a medium.` },
+      { num: 7, cat: `foundation`, title: `Law of Attraction`, text: `Juxtaposed coherent aggregates vibrating in unison or harmonic ratio are mutually attracted (3:9 syntropic affinity).` },
+      { num: 8, cat: `foundation`, title: `Law of Repulsion`, text: `“Juxtaposed coherent aggregates vibrating in discord are mutually repelled.”` },
+      { num: 9, cat: `foundation`, title: `Law of Cycles`, text: `“Coherent aggregates harmonically united constitute centers of vibration bearing relation to the fundamental pitch not multiples of the harmonic pitch… from harmony is generated discord, the inevitable cause of perpetual transformation.”` },
+      { num: 10, cat: `foundation`, title: `Law of Harmonic Pitch`, text: `“Any aggregate in a state of vibration develops in addition to its fundamental pitch a series of vibration in symmetrical sub-multiple portions of itself, bearing ratios of one, two, three, or more times its fundamental pitch.”` },
+      { num: 11, cat: `foundation`, title: `Law of Force`, text: `“Energy manifests itself in three forms: Creative, the vibrating aggregate; Transmissive, being the propagation of isochronous waves through the media in which it is immersed; Attractive, being its action upon other aggregates capable of vibrating in unisons or harmony.”` },
+      { num: 12, cat: `atomic`, title: `Law of Oscillating Atomic Substances`, text: `Coherent atomic substances oscillate at a pitch varying directly as density and inversely as linear dimensions (octaves 1–20), producing Sonity, Sound, and Sonism.` },
+      { num: 13, cat: `atomic`, title: `Law of Sono-thermity`, text: `Governs atomic-domain internal vibration (octaves 21–42), bridging acoustic compression and thermal radiation into adhesion or disintegration.` },
+      { num: 14, cat: `atomic`, title: `Law of Oscillating Atoms`, text: `Atoms under tension oscillate inversely as the cube of their atomic weights and directly as tension (octaves 42–63), producing Thermism, Rad-energy, Cohesion, and Chemism.` },
+      { num: 15, cat: `atomic`, title: `Law of Vibrating Atomolic Substances`, text: `Governs sub-atomic atomolic substances vibrating above the etheric octave band.` },
+      { num: 16, cat: `atomic`, title: `Law of Oscillating Atomoles`, text: `Governs the finest vibratory domain (octaves 65–105), manifesting Atomolity, Gravism, and Gravity.` },
+      { num: 17, cat: `atomic`, title: `Law of Transformation of Forces`, text: `Establishes how forces transform seamlessly across molecular, atomic, etheric, and atomolic octave bands.` },
+      { num: 18, cat: `atomic`, title: `Law of Atomic Pitch`, text: `Defines atomic pitch as more fundamental working data than atomic weight alone.` },
+      { num: 19, cat: `atomic`, title: `Law of Variation of Atomic Pitch by Rad-energy`, text: `“The higher harmonics and overtones of projected rad-energy are of a pitch sufficiently high to cause the atom to expand; by causing the atomoles to vibrate systematically the same influence will cause the atom to contract, and thus by changing the volume, atomic pitch is varied.”` },
+      { num: 20, cat: `atomic`, title: `Law of Variation of Atomic Pitch by Electricity and Magnetism`, text: `“Electricity and Magnetism produce internal vibrations in the atom, which are followed by proportional changes in volume and, therefore, pitch.”` },
+      { num: 21, cat: `atomic`, title: `Law of Variation of Atomic Pitch by Temperature`, text: `“Atoms in chemical combination oscillate with increasing amplitude directly as the temperature, and simultaneously absorb overtones of higher harmonics, producing expansion of volume and diminution of pitch.”` },
+      { num: 22, cat: `atomic`, title: `Law of Pitch of Atomic Oscillation`, text: `Establishes the baseline period-frequency governing atomic oscillation in aggregate states.` },
+      { num: 23, cat: `atomic`, title: `Law of Variation of Pitch of Atomic Oscillation by Pressure`, text: `Relates external pressure changes to shifts in atomic oscillation pitch and volume.` },
+      { num: 24, cat: `atomic`, title: `Law of Variation of Pitch of Atomic Oscillation by Temperature`, text: `Relates thermal modulation directly to oscillatory pitch shifts across atomic ensembles.` },
+      { num: 25, cat: `atomic`, title: `Law of Variation of Atomic Oscillation by Electricity`, text: `“The electric current destroys cohesion and chemical tension directly as square of current in amperes, inversely as the resistance in ohms, inversely as the chemical equivalent, and conversely as the coefficient of the difference between the freezing and volatilizing temperature of mass acted upon.”` },
+      { num: 26, cat: `atomic`, title: `Law of Variation of Atomic Oscillation by Sono-thermism`, text: `“Diminishes the tensions directly as the quantity of heat developed, and in antithetical proportion to the harmonics absolved.”` },
+      { num: 27, cat: `chemical`, title: `Law of Chemical Affinity`, text: `Chemical union arises when atomic pitches share sympathetic harmonic alignment.` },
+      { num: 28, cat: `chemical`, title: `Law of Chemical Dissociation`, text: `“If the pitch of either atom, in a molecule, be raised or lowered; or, if they both be unequally raised or lowered in pitch until the mutual ratio be that of a discord; or, if the oscillation amplitude be augmented by heat until the atoms are with the concentric waves of attraction, — the atoms will separate.”` },
+      { num: 29, cat: `chemical`, title: `Law of Chemical Transposition`, text: `Governs rearrangement of molecular aggregates when relative vibratory pitches shift.` },
+      { num: 30, cat: `chemical`, title: `Law of Chemical Substitution`, text: `Defines replacement of elements in compound structures by matching harmonic equivalents.` },
+      { num: 31, cat: `chemical`, title: `Law of Catalysis`, text: `Explains catalytic transformation through sympathetic pitch induction without consumption of the catalyst.` },
+      { num: 32, cat: `chemical`, title: `Law of Molecular Synthesis and Combination (Organic)`, text: `Addresses organic synthesis as harmonic ordering across molecular and etheric currents.` },
+      { num: 33, cat: `chemical`, title: `Law of Chemical Morphology`, text: `Links crystal and molecular geometry directly to standing-wave harmonic ratios.` },
+      { num: 34, cat: `chemical`, title: `Law of Atomic Dissociation`, text: `Describes breaking atomic cohesion via targeted enharmonic overtone excitation.` },
+      { num: 35, cat: `chemical`, title: `Law of Atomolic Synthesis of Chemical Elements`, text: `Proposes formation of chemical elements through harmonic synthesis of atomolic aggregates.` },
+      { num: 36, cat: `equivalents`, title: `Law of Heat`, text: `Interprets thermal phenomena as vibratory amplitude and harmonic absorption within atomic ensembles.` },
+      { num: 37, cat: `equivalents`, title: `Law of Electro-Chemical Equivalents`, text: `“An atom vibrates sympathetically under the influence of electric energy, such undertones of which are absorbed as are a harmonic or harmony of the electric pitch; the amount of energy absorbed being directly as the arithmetical ratio of the undertone of the fundamental electric pitch.”` },
+      { num: 38, cat: `equivalents`, title: `Law of Cohesion`, text: `Explains structural cohesion as sustained phase-locked sympathetic attraction across adjacent atoms.` },
+      { num: 39, cat: `equivalents`, title: `Law of Refractive Indices`, text: `Relates optical refraction in media to internal atomic pitch and density ratios.` },
+      { num: 40, cat: `equivalents`, title: `Law of Electric Conductivity`, text: `Electric energy transmits completely through homogeneous bodies whose atoms are harmonics of the electric pitch, and not at all through discordant substances.` }
+    ];
+
+    function filterLaws() {
+      const grid = document.getElementById('laws-grid');
+      const qInput = document.getElementById('law-search');
+      const catSelect = document.getElementById('law-category');
+      if (!grid) return;
+      const q = qInput ? qInput.value.trim().toLowerCase() : '';
+      const cat = catSelect ? catSelect.value : 'all';
+
+      const filtered = KEELY_LAWS.filter(function(law) {
+        const catMatch = cat === 'all' || law.cat === cat;
+        const textMatch = !q ||
+          String(law.num).includes(q) ||
+          law.title.toLowerCase().includes(q) ||
+          law.text.toLowerCase().includes(q);
+        return catMatch && textMatch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="observation-well" style="grid-column: 1 / -1;">No laws match “${q}” in this domain group. Clear the search field or select All 40 Laws.</div>`;
+        return;
+      }
+
+      let html = '';
+      filtered.forEach(function(law) {
+        const numStr = law.num < 10 ? `0${law.num}` : String(law.num);
+        html += `<article class="law-card">` +
+          `<div class="law-num">Law ${numStr}</div>` +
+          `<h4>${law.title}</h4>` +
+          `<p>${law.text}</p>` +
+          `</article>`;
+      });
+      grid.innerHTML = html;
+    }
+
+    // ── UNIFIED CANVAS ANIMATION LOOP ──────────────────────────────────────
+    let animPhase = 0;
+    let rafId = null;
+
+    function resizeCanvas(c) {
+      if (!c) return { w: 0, h: 0 };
+      const rect = c.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(1, Math.floor(rect.width * dpr));
+      const targetH = Math.max(1, Math.floor(rect.height * dpr));
+      if (c.width !== targetW || c.height !== targetH) {
+        c.width = targetW;
+        c.height = targetH;
+      }
+      return { w: rect.width, h: rect.height, dpr: dpr };
+    }
+
+    function drawMotionCanvas(t) {
+      const c = document.getElementById('canvas-motion');
+      if (!c) return;
+      const dim = resizeCanvas(c);
+      if (dim.w === 0) return;
+      const ctx = c.getContext('2d');
+      ctx.save();
+      ctx.scale(dim.dpr, dim.dpr);
+      ctx.clearRect(0, 0, dim.w, dim.h);
+
+      const cx = dim.w / 2;
+      const cy = dim.h / 2;
+      const colBrass = getToken('--primary');
+      const colSky = getToken('--tertiary');
+      const colMint = getToken('--data-3');
+      const colCoral = getToken('--data-4');
+      const colOutline = getToken('--outline-variant');
+
+      // Subtle coordinate grid
+      ctx.strokeStyle = colOutline;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, cy); ctx.lineTo(dim.w, cy);
+      ctx.moveTo(cx, 0); ctx.lineTo(cx, dim.h);
+      ctx.stroke();
+
+      if (motionMode === 'oscillation') {
+        const pivotY = 36;
+        const len = Math.min(180, dim.h - 80);
+        const angle = Math.sin(t * 2.1) * 0.68;
+        const bobX = cx + Math.sin(angle) * len;
+        const bobY = pivotY + Math.cos(angle) * len;
+
+        // Arc path
+        ctx.strokeStyle = colOutline;
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.arc(cx, pivotY, len, Math.PI / 2 - 0.72, Math.PI / 2 + 0.72);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Rod
+        ctx.strokeStyle = colSky;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, pivotY);
+        ctx.lineTo(bobX, bobY);
+        ctx.stroke();
+
+        // Pivot & Mass
+        ctx.fillStyle = colSky;
+        ctx.beginPath(); ctx.arc(cx, pivotY, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = colCoral;
+        ctx.beginPath(); ctx.arc(bobX, bobY, 15, 0, Math.PI * 2); ctx.fill();
+      } else if (motionMode === 'vibration') {
+        // Internal concentric pulses around stationary Gravity Shaft
+        for (let r = 1; r <= 4; r++) {
+          const pulse = Math.sin(t * 4.2 - r * 0.7) * 9;
+          const rad = r * 26 + pulse;
+          ctx.strokeStyle = r === 1 ? colBrass : colMint;
+          ctx.lineWidth = r === 1 ? 2.5 : 1.5;
+          ctx.beginPath();
+          ctx.arc(cx, cy, Math.max(8, rad), 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // Central stationary gravity shaft
+        ctx.strokeStyle = colBrass;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 115);
+        ctx.lineTo(cx, cy + 115);
+        ctx.stroke();
+        ctx.fillStyle = colBrass;
+        ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+      } else if (motionMode === 'syntropy') {
+        // Inward centripetal spiral
+        ctx.strokeStyle = colMint;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        const maxR = Math.min(cx, cy) - 24;
+        for (let a = 0; a < Math.PI * 8; a += 0.08) {
+          const frac = 1 - a / (Math.PI * 8);
+          const r = maxR * frac;
+          const x = cx + Math.cos(a - t * 2.2) * r;
+          const y = cy + Math.sin(a - t * 2.2) * r;
+          if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.fillStyle = colBrass;
+        ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Outward centrifugal spiral
+        ctx.strokeStyle = colCoral;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        const maxR = Math.min(cx, cy) - 20;
+        for (let a = 0; a < Math.PI * 7; a += 0.09) {
+          const frac = a / (Math.PI * 7);
+          const r = maxR * frac;
+          const x = cx + Math.cos(a + t * 2.4) * r;
+          const y = cy + Math.sin(a + t * 2.4) * r;
+          if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.restore();
+    }
+
+    function drawMediumCanvas(t) {
+      const c = document.getElementById('canvas-medium');
+      if (!c) return;
+      const dim = resizeCanvas(c);
+      if (dim.w === 0) return;
+      const ctx = c.getContext('2d');
+      ctx.save();
+      ctx.scale(dim.dpr, dim.dpr);
+      ctx.clearRect(0, 0, dim.w, dim.h);
+
+      const info = mediumMeta[mediumMode];
+      const colBrass = getToken('--primary');
+      const colSky = getToken('--tertiary');
+      const colMint = getToken('--data-3');
+      const colCoral = getToken('--data-4');
+      const colOutline = getToken('--outline');
+
+      if (mediumMode === 'newton') {
+        // Classical evacuated jar with silent bell
+        ctx.strokeStyle = colOutline;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(dim.w / 2 - 90, 44, 180, dim.h - 88);
+        ctx.fillStyle = colOutline;
+        ctx.beginPath();
+        ctx.arc(dim.w / 2, dim.h / 2 - 10, 22, Math.PI, 0);
+        ctx.lineTo(dim.w / 2 + 28, dim.h / 2 + 16);
+        ctx.lineTo(dim.w / 2 - 28, dim.h / 2 + 16);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = colCoral;
+        ctx.font = '12px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('0 dB · NO ACOUSTIC MEDIUM', dim.w / 2, dim.h - 24);
+        ctx.restore();
+        return;
+      }
+
+      if (mediumMode === 'casimir') {
+        // Two uncharged plates inching closer due to quantum vacuum pressure
+        const gap = 34 + Math.sin(t * 1.4) * 14;
+        const p1x = dim.w / 2 - gap - 14;
+        const p2x = dim.w / 2 + gap;
+        ctx.fillStyle = colSky;
+        ctx.fillRect(p1x, 54, 14, dim.h - 108);
+        ctx.fillRect(p2x, 54, 14, dim.h - 108);
+
+        // Fluctuating virtual pairs outside vs suppressed inside
+        for (let i = 0; i < 48; i++) {
+          const seedX = ((i * 73) % (dim.w - 40)) + 20;
+          const seedY = ((i * 137) % (dim.h - 60)) + 30;
+          const inside = seedX > p1x + 14 && seedX < p2x;
+          if (inside && i % 3 !== 0) continue;
+          const flicker = 0.25 + 0.75 * Math.abs(Math.sin(t * 4 + i));
+          ctx.fillStyle = i % 2 === 0 ? colBrass : colMint;
+          ctx.globalAlpha = flicker;
+          ctx.beginPath();
+          ctx.arc(seedX, seedY, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = colBrass;
+        ctx.font = '11px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('CASIMIR PRESSURE →   ← FLUCTUATING PLENUM', dim.w / 2, dim.h - 22);
+        ctx.restore();
+        return;
+      }
+
+      // Longitudinal compression wave in Air / Water / Solid / Ether
+      const count = info.density;
+      const rows = 5;
+      const cols = Math.max(8, Math.floor(count / rows));
+      const padX = 28;
+      const spanX = dim.w - padX * 2;
+      const cy = dim.h / 2;
+
+      for (let r = 0; r < rows; r++) {
+        const baseY = 58 + r * ((dim.h - 116) / (rows - 1));
+        for (let col = 0; col < cols; col++) {
+          const restX = padX + (col / (cols - 1)) * spanX;
+          const wave = Math.sin(col * 0.45 - t * info.waveSpeed * 2.1);
+          const atten = mediumMode === 'air' ? Math.max(0.2, 1 - col / cols) : 1;
+          const dx = wave * 9 * atten;
+          ctx.fillStyle = mediumMode === 'ether' ? colBrass : (mediumMode === 'solid' ? colMint : colSky);
+          ctx.globalAlpha = 0.45 + 0.55 * atten;
+          ctx.beginPath();
+          ctx.arc(restX + dx, baseY, mediumMode === 'ether' ? 2.5 : 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+      // Overlay envelope wave
+      ctx.strokeStyle = colBrass;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let x = padX; x <= dim.w - padX; x += 4) {
+        const norm = (x - padX) / spanX;
+        const atten = mediumMode === 'air' ? Math.max(0.2, 1 - norm) : 1;
+        const y = cy + Math.sin(norm * 16 - t * info.waveSpeed * 2.1) * 38 * atten;
+        if (x === padX) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawHarmonicsCanvas(t) {
+      const c = document.getElementById('canvas-harmonics');
+      if (!c) return;
+      const dim = resizeCanvas(c);
+      if (dim.w === 0) return;
+      const ctx = c.getContext('2d');
+      ctx.save();
+      ctx.scale(dim.dpr, dim.dpr);
+      ctx.clearRect(0, 0, dim.w, dim.h);
+
+      const cy = dim.h / 2;
+      const colBrass = getToken('--primary');
+      const colSky = getToken('--tertiary');
+      const colMint = getToken('--data-3');
+      const colOutline = getToken('--outline-variant');
+
+      ctx.strokeStyle = colOutline;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, cy); ctx.lineTo(dim.w, cy);
+      ctx.stroke();
+
+      const scale1 = f1Hz / 45;
+      const scale2 = f2Hz / 45;
+
+      // f1 wave (Brass)
+      ctx.strokeStyle = colBrass;
+      ctx.globalAlpha = 0.45;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      for (let x = 0; x <= dim.w; x += 3) {
+        const u = (x / dim.w) * Math.PI * 6;
+        const y = cy + Math.sin(u * scale1 - t * 2) * 36;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // f2 wave (Sky)
+      ctx.strokeStyle = colSky;
+      ctx.beginPath();
+      for (let x = 0; x <= dim.w; x += 3) {
+        const u = (x / dim.w) * Math.PI * 6;
+        const y = cy + Math.sin(u * scale2 - t * 2) * 36;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Composite resultant wave (Mint)
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = colMint;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let x = 0; x <= dim.w; x += 2) {
+        const u = (x / dim.w) * Math.PI * 6;
+        const y = cy + (Math.sin(u * scale1 - t * 2) + Math.sin(u * scale2 - t * 2)) * 38;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function animateFrame() {
+      if (!REDUCED_MOTION) {
+        animPhase += 0.016;
+      }
+      drawMotionCanvas(animPhase);
+      drawMediumCanvas(animPhase);
+      drawHarmonicsCanvas(animPhase);
+      if (!REDUCED_MOTION) {
+        rafId = requestAnimationFrame(animateFrame);
+      }
+    }
+
+    // ── INITIALIZATION ─────────────────────────────────────────────────────
+    document.addEventListener('DOMContentLoaded', function() {
+      buildScrollySteps();
+      renderGraphic(0);
+      updateHarmonicUI();
+      filterLaws();
+
+      // Wire Scrollytelling Engine (Scrollama with IntersectionObserver fallback)
+      const nodes = document.querySelectorAll('.scrolly .step');
+      function activate(i) {
+        nodes.forEach(function(n) { n.classList.remove('is-active'); });
+        if (nodes[i]) nodes[i].classList.add('is-active');
+        renderGraphic(i);
+      }
+      if (nodes.length > 0) activate(0);
+
+      if (window.scrollama) {
+        const sc = window.scrollama();
+        sc.setup({ step: '.scrolly .step', offset: 0.55 }).onStepEnter(function(res) {
+          activate(res.index);
+        });
+        window.addEventListener('resize', sc.resize);
+      } else {
+        const io = new IntersectionObserver(function(entries) {
+          entries.forEach(function(e) {
+            if (e.isIntersecting) activate(Number(e.target.dataset.step));
+          });
+        }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+        nodes.forEach(function(n) { io.observe(n); });
+      }
+
+      if (rafId) cancelAnimationFrame(rafId);
+      animateFrame();
+    });
+  </script>
+</body>
+</html>
